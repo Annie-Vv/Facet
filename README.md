@@ -44,11 +44,3 @@ An iOS customization utility for call recording tones and Supervision Lock. Supp
 Download the IPA from [Releases](https://github.com/huami1314/Facet/releases/latest). No App Group or pairing file required.
 
 When self-signing, make sure the app's Bundle ID matches your provisioning profile's App ID (or use a wildcard profile), or install via SideStore, AltStore, or LiveContainer.
-
-## Credits
-
-- [lostfnm / Simon Münch — hotd0g](https://github.com/lostfnm/hotd0g)
-- [YangJiiii / rooootdev — blobswap](https://github.com/YangJiiii/blobswap)
-- [rooootdev — NeoSpring](https://github.com/rooootdev/neospring)
-- [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)
-- [leminlimez — Nugget](https://github.com/leminlimez/Nugget)
