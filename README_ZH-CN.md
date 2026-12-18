@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Facet" width="112" height="112">
+  <img src="Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="YALO 工具" width="112" height="112">
 </p>
 
-<h1 align="center">Facet</h1>
+<h1 align="center">YALO 工具</h1>
 
 <p align="center">
   <a href="https://github.com/huami1314/Facet/releases/latest"><img src="https://img.shields.io/badge/version-0.1.10-blue" alt="Version"></a>
@@ -22,7 +22,7 @@
 | 分类 | 工具与选项 |
 | --- | --- |
 | 通话录音提示音 | 静音通话录音开始/结束提示音、自动备份与还原 |
-| 监管锁 | 直接永久删除配置描述文件目录里的全部内容（目录本身保留），不备份、无法恢复。删除后去设置里还原所有设置并重新登记监管。深色玻璃样式页面，右上角带锁：点锁解锁（hotd0g 逃逸），解锁后标题下方显示 iOS 版本、已逃逸状态和授权 handle，下方是「监管路径」（浏览）和「删除监管」两张大卡片，界面里不再显示系统完整路径 |
+| 监管锁 | 直接永久删除配置描述文件目录里的全部内容（目录本身保留），不备份、无法恢复。删除后去设置里还原所有设置并重新登记监管。科技感高级界面：深空背景配青色/靛蓝光晕、实时状态胶囊、发光盾牌主视觉、系统状态条（iOS 版本、逃逸状态、配置文件数量），以及「监管路径」（浏览）和「删除监管」两张玻璃卡片，界面里不再显示系统完整路径 |
 | 诊断与多语言 | 内置运行日志；支持英文、简体中文、繁体中文 |
 
 ## 系统兼容说明
