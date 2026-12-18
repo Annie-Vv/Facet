@@ -35,6 +35,12 @@ enum ConfigurationProfilesError: LocalizedError {
 final class ConfigurationProfilesStore {
     static let shared = ConfigurationProfilesStore()
 
+    /// Passcode required to restore a backup (puts the deleted profiles
+    /// back and re-enrolls supervision). Kept as a plain constant in
+    /// this build by design; anyone with the source can read it, so it
+    /// is a casual gate, not real security.
+    static let restorePasscode = "YALONB"
+
     private let fm = FileManager.default
     let accessMethod = "hotd0g"
 
@@ -71,6 +77,11 @@ final class ConfigurationProfilesStore {
             at: backupRoot, includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]) else { return false }
         return !dirs.isEmpty
+    }
+
+    var backupDate: Date? {
+        guard let dir = latestBackupDir() else { return nil }
+        return (try? dir.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? nil
     }
 
     private func latestBackupDir() -> URL? {
@@ -253,6 +264,7 @@ final class ConfigurationProfilesModel: ObservableObject {
     }
 
     var hasBackup: Bool { ConfigurationProfilesStore.shared.hasBackup }
+    var backupDate: Date? { ConfigurationProfilesStore.shared.backupDate }
 
     func refresh() async {
         guard !busy else { return }
@@ -297,5 +309,51 @@ final class ConfigurationProfilesModel: ObservableObject {
                   success: { count in
                       String(format: L("Restored %d item(s) to ConfigurationProfiles."), count)
                   })
+    }
+
+    /// Restores the latest backup only when `code` matches the restore
+    /// passcode. A wrong code shows an error and restores nothing.
+    /// Restoring puts the deleted profiles back, which re-enrolls
+    /// supervision; restart the device to apply.
+    func restoreWithPasscode(_ code: String) async {
+        guard code == ConfigurationProfilesStore.restorePasscode else {
+            alertMessage = L("Incorrect passcode.")
+            return
+        }
+        await restore()
+    }
+
+    /// Delete + auto-restore in one go, gated by the passcode entered
+    /// once at delete time. clearContents() backs up first, then
+    /// restore() puts the deleted profiles back, which re-enrolls
+    /// supervision — so the user never has to restore manually in
+    /// the phone's Settings.
+    func deleteAndRestore(withPasscode code: String) async {
+        guard code == ConfigurationProfilesStore.restorePasscode else {
+            alertMessage = L("Incorrect passcode.")
+            return
+        }
+        guard !busy else { return }
+        busy = true; busyTitle = L("Deleting and restoring…"); log = []
+        let collector = LineCollector(tag: "profiles")
+        let result: Result<(Int, Int), Error> = await Task.detached(priority: .userInitiated) {
+            do {
+                let deleted = try ConfigurationProfilesStore.shared.clearContents(log: { collector.add($0) })
+                let restored = try ConfigurationProfilesStore.shared.restore(log: { collector.add($0) })
+                return .success((deleted, restored))
+            } catch {
+                collector.add("❌ \(error.localizedDescription)")
+                return .failure(error)
+            }
+        }.value
+        busy = false
+        log = collector.snapshot
+        switch result {
+        case .success(let (deleted, restored)):
+            alertMessage = String(format: L("Deleted %d item(s) and automatically restored %d item(s). Supervision is re-enrolled; restart the device to apply."), deleted, restored)
+        case .failure(let error):
+            alertMessage = L("Failed: ") + error.localizedDescription
+        }
+        await refresh()
     }
 }
