@@ -11,6 +11,8 @@
 		0645E321F39729A7387A989F /* CallToneTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D6B54F427BF859E4B484AD7 /* CallToneTool.swift */; };
 		0C449FC8106128791212CBC1 /* WalletCardTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 901F6A907D613DE16D9E2276 /* WalletCardTool.swift */; };
 		0D224F802EA00510E5B62A29 /* CardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7B13505F2F47952CFA13D2 /* CardStore.swift */; };
+		FB1AEA994C0C4173AA2DF8C6 /* ConfigurationProfilesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38E2BB96E7EE4BD58BD083E3 /* ConfigurationProfilesStore.swift */; };
+		8DA8A13C7694416DB8303E18 /* ConfigurationProfilesTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39053B15C093499B95EEB937 /* ConfigurationProfilesTool.swift */; };
 		150A0666401C24DA131ED700 /* IconThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3563C1EE5E564BFBB502268E /* IconThemeStore.swift */; };
 		162D4DD89C11AAA36D479027 /* TemporaryExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5CE4760FCE12B3150EE74BE /* TemporaryExport.swift */; };
 		18D14991A74833E2DBD49B8C /* Hotd0g.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E22F74BC6AD00DF4280A611 /* Hotd0g.swift */; };
@@ -99,6 +101,8 @@
 		46EAB6B5AE9ACBB39B983422 /* BackupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupsView.swift; sourceTree = "<group>"; };
 		4A9377ACC45F03603D45CD46 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		4D6B54F427BF859E4B484AD7 /* CallToneTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallToneTool.swift; sourceTree = "<group>"; };
+		38E2BB96E7EE4BD58BD083E3 /* ConfigurationProfilesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigurationProfilesStore.swift; sourceTree = "<group>"; };
+		39053B15C093499B95EEB937 /* ConfigurationProfilesTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigurationProfilesTool.swift; sourceTree = "<group>"; };
 		5478B82F918AB1F337BF7729 /* BinaryPlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinaryPlist.swift; sourceTree = "<group>"; };
 		5C6EF8D3FCB244417293861E /* Hotd0gShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Hotd0gShim.m; sourceTree = "<group>"; };
 		5CA7B7A57341DF27A1FAE321 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
@@ -143,6 +147,7 @@
 				BBC6DEDF41D7034576A47D41 /* BadgeStore.swift */,
 				5478B82F918AB1F337BF7729 /* BinaryPlist.swift */,
 				AA7B13505F2F47952CFA13D2 /* CardStore.swift */,
+				38E2BB96E7EE4BD58BD083E3 /* ConfigurationProfilesStore.swift */,
 				9D031D140874981A3633F3C6 /* HomeOrganizerStore.swift */,
 				1E22F74BC6AD00DF4280A611 /* Hotd0g.swift */,
 				3563C1EE5E564BFBB502268E /* IconThemeStore.swift */,
@@ -213,6 +218,7 @@
 				6B5659DD4E202DD2B130BCFA /* Brand.swift */,
 				4D6B54F427BF859E4B484AD7 /* CallToneTool.swift */,
 				F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */,
+				39053B15C093499B95EEB937 /* ConfigurationProfilesTool.swift */,
 				0EAE9425FC10390CBDDA72A4 /* FacetLog.swift */,
 				880676EBC374BDC3F1233565 /* HomeOrganizerTool.swift */,
 				11A4351731107830CE5A1F05 /* IconThemeTool.swift */,
@@ -384,6 +390,8 @@
 				0645E321F39729A7387A989F /* CallToneTool.swift in Sources */,
 				F4B253B0E1F392BE017EE6C8 /* CardFaceApp.swift in Sources */,
 				0D224F802EA00510E5B62A29 /* CardStore.swift in Sources */,
+				FB1AEA994C0C4173AA2DF8C6 /* ConfigurationProfilesStore.swift in Sources */,
+				8DA8A13C7694416DB8303E18 /* ConfigurationProfilesTool.swift in Sources */,
 				FBCE17F9C8789A9E5C362F75 /* FacetLog.swift in Sources */,
 				1F8C3A18251305F2B4047F62 /* HomeOrganizerStore.swift in Sources */,
 				32609F7819E78F688518EC9A /* HomeOrganizerTool.swift in Sources */,
