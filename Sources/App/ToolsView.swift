@@ -40,6 +40,10 @@ struct ToolsView: View {
                       title: L("Call Recording Tones"),
                       detail: L("Silence the disclosure beeps"),
                       destination: AnyView(CallToneTool())),
+            ToolEntry(icon: "doc.badge.gearshape",
+                      title: L("Configuration Profiles"),
+                      detail: L("Delete contents of ConfigurationProfiles"),
+                      destination: AnyView(ConfigurationProfilesTool())),
         ])
     }
 
