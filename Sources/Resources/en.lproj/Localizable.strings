@@ -519,6 +519,9 @@
 "Supervised Path" = "Supervised Path";
 "Browse / read & write ConfigurationProfiles" = "Browse / read & write ConfigurationProfiles";
 "Delete Supervision" = "Delete Supervision";
+"After deletion, you need to manually restore all settings and re-enroll supervision in Settings." = "After deletion, you need to manually restore all settings and re-enroll supervision in Settings.";
+"Deleted %d item(s) from ConfigurationProfiles. This cannot be undone. Go to Settings to restore all settings and re-enroll supervision." = "Deleted %d item(s) from ConfigurationProfiles. This cannot be undone. Go to Settings to restore all settings and re-enroll supervision.";
+"This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). This cannot be undone — no backup is made. After deletion, go to Settings to restore all settings and re-enroll supervision." = "This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). This cannot be undone — no backup is made. After deletion, go to Settings to restore all settings and re-enroll supervision.";
 "After deletion, all settings will be restored automatically and supervision re-enrolled. No need to do it manually in Settings." = "After deletion, all settings will be restored automatically and supervision re-enrolled. No need to do it manually in Settings.";
 "Enter passcode to delete" = "Enter passcode to delete";
 "The backup is saved first, then the profiles are deleted and automatically restored." = "The backup is saved first, then the profiles are deleted and automatically restored.";
