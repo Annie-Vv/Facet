@@ -35,10 +35,6 @@ import SwiftUI
 struct ConfigurationProfilesTool: View {
     @EnvironmentObject private var model: ConfigurationProfilesModel
     @State private var confirmClear = false
-    @State private var showRestorePasscode = false
-    @State private var restorePasscode = ""
-    @State private var showDeletePasscode = false
-    @State private var deletePasscode = ""
 
     var body: some View {
         ZStack {
@@ -112,22 +108,13 @@ struct ConfigurationProfilesTool: View {
                     }
                     .padding(.horizontal, 20)
 
-                    // Backup / restore, kept small so the two main cards stay dominant.
+                    // Warning, kept small so the two main cards stay dominant.
+                    // Deletion is permanent: no backup is made and nothing
+                    // can be restored by this app. After deletion, the user
+                    // must manually go into the phone's Settings to restore
+                    // all settings and re-enroll supervision.
                     VStack(spacing: 10) {
-                        HStack(spacing: 8) {
-                            Image(systemName: model.hasBackup ? "checkmark.circle.fill" : "circle.dashed")
-                                .foregroundStyle(model.hasBackup ? .green : .secondary)
-                            Text(model.hasBackup ? L("Backup available") : L("No configuration profiles backup is available."))
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.7))
-                            Spacer()
-                            Button(L("Restore Backup & Re-enroll Supervision")) {
-                                showRestorePasscode = true
-                            }
-                            .font(.caption.weight(.semibold))
-                            .disabled(model.busy || !model.hasBackup)
-                        }
-                        Text(L("This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). A backup is saved to Documents/Facet/ProfileBackups/ before anything is deleted, and you may need to restart the device for the change to take effect."))
+                        Text(L("This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). This cannot be undone — no backup is made. After deletion, go to Settings to restore all settings and re-enroll supervision."))
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.55))
                     }
@@ -179,39 +166,16 @@ struct ConfigurationProfilesTool: View {
         } message: {
             Text(model.alertMessage ?? "")
         }
-        .alert(L("Enter restore passcode"), isPresented: $showRestorePasscode) {
-            SecureField(L("Passcode"), text: $restorePasscode)
-            Button(L("Restore")) {
-                let code = restorePasscode
-                restorePasscode = ""
-                Task { await model.restoreWithPasscode(code) }
-            }
-            Button(L("Cancel"), role: .cancel) {
-                restorePasscode = ""
-            }
-        } message: {
-            Text(L("Restoring the backup puts the deleted profiles back and re-enrolls supervision."))
-        }
         .alert(L("Delete all contents of ConfigurationProfiles?"), isPresented: $confirmClear) {
             Button(L("Delete All"), role: .destructive) {
-                showDeletePasscode = true
+                Task { await model.clearContents() }
             }
             Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text(L("After deletion, all settings will be restored automatically and supervision re-enrolled. No need to do it manually in Settings."))
-        }
-        .alert(L("Enter passcode to delete"), isPresented: $showDeletePasscode) {
-            SecureField(L("Passcode"), text: $deletePasscode)
-            Button(L("Delete All"), role: .destructive) {
-                let code = deletePasscode
-                deletePasscode = ""
-                Task { await model.deleteAndRestore(withPasscode: code) }
-            }
-            Button(L("Cancel"), role: .cancel) {
-                deletePasscode = ""
-            }
-        } message: {
-            Text(L("The backup is saved first, then the profiles are deleted and automatically restored."))
+            // Deletion is permanent and cannot be undone. After deletion,
+            // the user must manually go into the phone's Settings to
+            // restore all settings and re-enroll supervision.
+            Text(L("After deletion, you need to manually restore all settings and re-enroll supervision in Settings."))
         }
     }
 }
