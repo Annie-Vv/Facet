@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) | 简体中文
 
+## [未发布]
+
+### 新增
+
+- **配置描述文件**：删除 `…/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles` 里的全部内容（目录本身保留），删除前自动备份到 `Documents/Facet/ProfileBackups/`，可还原。
+- **配置描述文件界面**：深色玻璃样式页面，右上角带锁。点锁执行 hotd0g 逃逸并授权该路径，标题下方随即显示 iOS 版本、已逃逸状态和授权 handle（例如 `iOS 27.2.1 · 已逃逸 · handle 21`），下方是「监管路径」（浏览目录内容）和「删除监管」两张大卡片。标题用 `Text(verbatim:)` 写，不依赖翻译条目。TrollStore 版本（无沙盒）或路径已被已保存的沙盒 Token 覆盖时，直接算已解锁，不显示 handle。
+
 ## [0.2.5] - 2026-12-16
 
 ### 优化

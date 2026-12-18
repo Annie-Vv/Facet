@@ -28,6 +28,7 @@ An iOS customization utility for Wallet card artwork, custom app icons, app badg
 | Camera | Verified native Camera switches (Live histogram, Telephoto zoom PIP, Viewfinder pro indicators / shutter speed / white balance, Dual front & rear video) |
 | System Tweaks | Show seconds in system time (`HH:mm:ss`, Date & Time — does not affect status bar), status bar build version, freeze Clock icon second hand, Metal performance HUD, accessory developer mode |
 | Call Recording Tones | Silence call recording start/stop disclosure tones, automatic backup & restore |
+| Configuration Profiles | Delete the contents of `…/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles` (the directory itself is kept), with automatic backup & restore. Dark glass page with a top-right lock: tap to unlock (hotd0g escape), then the header shows the iOS version, escaped state and grant handle, with Supervised Path (browse) and Delete Supervision cards |
 | Shortcuts & Control Center | App Intents (Clear Badges & Respring, Clear All App Badges, Clear App Badge for a single app, Refresh SpringBoard) & iOS 18+ Control Center widgets |
 | Refresh SpringBoard | Built-in NeoSpring respring |
 | Diagnostics & Languages | Built-in log viewer; English, Simplified Chinese, Traditional Chinese |

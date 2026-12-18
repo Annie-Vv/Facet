@@ -2,6 +2,13 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [Unreleased]
+
+### Added
+
+- **Configuration Profiles**: delete the contents of `…/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles` (the directory itself is kept), with automatic backup to `Documents/Facet/ProfileBackups/` and restore.
+- **Configuration Profiles UI**: dark glass page with a top-right lock. Tapping the lock runs the hotd0g escape and grants the profiles path; the header then shows the iOS version, escaped state and grant handle (e.g. `iOS 27.2.1 · 已逃逸 · handle 21`), with Supervised Path (browse the directory) and Delete Supervision cards below. The title uses `Text(verbatim:)` so it renders without a localization entry. TrollStore builds (no sandbox) and paths already covered by a saved sandbox token count as unlocked with no handle.
+
 ## [0.2.5] - 2026-12-16
 
 ### Improved

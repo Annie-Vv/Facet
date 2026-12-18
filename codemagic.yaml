@@ -1,0 +1,18 @@
+workflows:
+  ios-unsigned:
+    name: Facet iOS unsigned IPA
+    instance_type: mac_mini_m1
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned .app
+        script: |
+          xcodebuild -project Facet.xcodeproj -scheme Facet -configuration Release -sdk iphoneos ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CONFIGURATION_BUILD_DIR="$CM_BUILD_DIR/build" build
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p ipa/Payload
+          cp -R "$CM_BUILD_DIR/build/Facet.app" ipa/Payload/
+          (cd ipa && zip -qr Facet_0.2.5.ipa Payload)
+    artifacts:
+      - ipa/*.ipa
