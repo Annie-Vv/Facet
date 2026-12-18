@@ -521,6 +521,9 @@
 "Supervised Path" = "监管路径";
 "Browse / read & write ConfigurationProfiles" = "浏览 / 读写 ConfigurationProfiles";
 "Delete Supervision" = "删除监管";
+"After deletion, you need to manually restore all settings and re-enroll supervision in Settings." = "删除后需要手动去设置里还原所有设置并重新登记监管。";
+"Deleted %d item(s) from ConfigurationProfiles. This cannot be undone. Go to Settings to restore all settings and re-enroll supervision." = "已从 ConfigurationProfiles 删除 %d 项，无法撤销。去设置里还原所有设置并重新登记监管。";
+"This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). This cannot be undone — no backup is made. After deletion, go to Settings to restore all settings and re-enroll supervision." = "这会删除已安装的配置描述文件（MDM、VPN、Wi-Fi、证书等）。无法撤销，不会备份。删除后去设置里还原所有设置并重新登记监管。";
 "After deletion, all settings will be restored automatically and supervision re-enrolled. No need to do it manually in Settings." = "删除后将自动还原所有设置并重新登记监管，无需手动去设置里操作。";
 "Enter passcode to delete" = "输入口令确认删除";
 "The backup is saved first, then the profiles are deleted and automatically restored." = "会先自动备份，然后删除配置描述文件并自动恢复。";
