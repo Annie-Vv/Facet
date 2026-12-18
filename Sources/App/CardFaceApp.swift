@@ -8,12 +8,7 @@ import SwiftUI
 @main
 struct FacetApp: App {
     @StateObject private var model = AppModel()
-    @StateObject private var springboard = SpringBoardModel()
-    @StateObject private var statusBar = StatusBarModel()
     @StateObject private var tones = ToneModel()
-    @StateObject private var iconTheme = IconThemeModel()
-    @StateObject private var badges = BadgeModel()
-    @StateObject private var homeOrganizer = HomeOrganizerModel()
     @StateObject private var profiles = ConfigurationProfilesModel()
 
     init() {
@@ -24,12 +19,7 @@ struct FacetApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
-                .environmentObject(springboard)
-                .environmentObject(statusBar)
                 .environmentObject(tones)
-                .environmentObject(iconTheme)
-                .environmentObject(badges)
-                .environmentObject(homeOrganizer)
                 .environmentObject(profiles)
         }
     }

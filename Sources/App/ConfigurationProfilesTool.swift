@@ -35,6 +35,10 @@ import SwiftUI
 struct ConfigurationProfilesTool: View {
     @EnvironmentObject private var model: ConfigurationProfilesModel
     @State private var confirmClear = false
+    @State private var showRestorePasscode = false
+    @State private var restorePasscode = ""
+    @State private var showDeletePasscode = false
+    @State private var deletePasscode = ""
 
     var body: some View {
         ZStack {
@@ -117,8 +121,8 @@ struct ConfigurationProfilesTool: View {
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.7))
                             Spacer()
-                            Button(L("Restore from Latest Backup")) {
-                                Task { await model.restore() }
+                            Button(L("Restore Backup & Re-enroll Supervision")) {
+                                showRestorePasscode = true
                             }
                             .font(.caption.weight(.semibold))
                             .disabled(model.busy || !model.hasBackup)
@@ -129,14 +133,8 @@ struct ConfigurationProfilesTool: View {
                     }
                     .padding(.horizontal, 24)
 
-                    // Full path, as in the reference screenshot.
-                    Text(ConfigurationProfilesStore.profilesPath)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.white.opacity(0.45))
-                        .multilineTextAlignment(.center)
-                        .textSelection(.enabled)
-                        .padding(.horizontal, 28)
-                        .padding(.bottom, 24)
+                    // The full system path is deliberately not shown here.
+                    Spacer().frame(height: 8)
                 }
             }
         }
@@ -181,13 +179,39 @@ struct ConfigurationProfilesTool: View {
         } message: {
             Text(model.alertMessage ?? "")
         }
+        .alert(L("Enter restore passcode"), isPresented: $showRestorePasscode) {
+            SecureField(L("Passcode"), text: $restorePasscode)
+            Button(L("Restore")) {
+                let code = restorePasscode
+                restorePasscode = ""
+                Task { await model.restoreWithPasscode(code) }
+            }
+            Button(L("Cancel"), role: .cancel) {
+                restorePasscode = ""
+            }
+        } message: {
+            Text(L("Restoring the backup puts the deleted profiles back and re-enrolls supervision."))
+        }
         .alert(L("Delete all contents of ConfigurationProfiles?"), isPresented: $confirmClear) {
-            Button(L("Delete"), role: .destructive) {
-                Task { await model.clearContents() }
+            Button(L("Delete All"), role: .destructive) {
+                showDeletePasscode = true
             }
             Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text(L("This deletes every item inside ConfigurationProfiles. A backup is saved first."))
+            Text(L("After deletion, all settings will be restored automatically and supervision re-enrolled. No need to do it manually in Settings."))
+        }
+        .alert(L("Enter passcode to delete"), isPresented: $showDeletePasscode) {
+            SecureField(L("Passcode"), text: $deletePasscode)
+            Button(L("Delete All"), role: .destructive) {
+                let code = deletePasscode
+                deletePasscode = ""
+                Task { await model.deleteAndRestore(withPasscode: code) }
+            }
+            Button(L("Cancel"), role: .cancel) {
+                deletePasscode = ""
+            }
+        } message: {
+            Text(L("The backup is saved first, then the profiles are deleted and automatically restored."))
         }
     }
 }

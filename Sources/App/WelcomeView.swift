@@ -24,12 +24,10 @@ struct WelcomeView: View {
                 }
 
                 Section(L("What it does")) {
-                    featureRow("creditcard", L("Wallet Card Face"),
-                               L("Replace the artwork on your Wallet passes with your own image."))
-                    featureRow("switch.2", L("SpringBoard Tweaks"),
-                               L("Flip hidden SpringBoard preferences, such as always showing the Dynamic Island in screenshots."))
                     featureRow("phone.badge.waveform", L("Call Recording Tones"),
                                L("Silence the call-recording disclosure tones, with a one-tap restore."))
+                    featureRow("doc.badge.gearshape", L("Supervision Lock"),
+                               L("Delete the contents of ConfigurationProfiles, with an automatic backup that can be restored with a passcode."))
                 }
 
                 Section(L("Compatibility")) {

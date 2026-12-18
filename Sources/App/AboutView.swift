@@ -55,7 +55,7 @@ struct AboutView: View {
             }
 
             Section {
-                Text(L("For learning and research. Rewriting system files is unofficial and may make Wallet, SpringBoard or call recording behave unexpectedly. Originals are backed up first, but use at your own risk."))
+                Text(L("For learning and research. Rewriting system files is unofficial and may make call recording or supervision behave unexpectedly. Originals are backed up first, but use at your own risk."))
                     .font(.footnote).foregroundStyle(.secondary)
             } footer: {
                 footer
@@ -97,22 +97,10 @@ struct CreditsView: View {
               url: "https://github.com/lostfnm/hotd0g"),
         .init(name: "blobswap", author: "YangJiiii · rooootdev", license: "GPL-3.0",
               url: "https://github.com/YangJiiii/blobswap"),
-        .init(name: "Device Toolbox (AI Home Organizer)", author: "Baby (ios151)", license: "Open Source",
-              url: "https://github.com/ios151/Scripting"),
-        .init(name: "WCLab", author: "huami1314", license: "GPL-3.0",
-              url: "https://github.com/huami1314/WCLab"),
         .init(name: "NeoSpring", author: "rooootdev · neonmodder123 · skadz108", license: "GPL-3.0",
               url: "https://github.com/rooootdev/neospring"),
-        .init(name: "Ketamine", author: "Nouvborne", license: "GPL-3.0",
-              url: "https://github.com/Nouvborne/Ketamine"),
-        .init(name: "AirCard-iOS", author: "Johnny Franks", license: "MIT",
-              url: "https://github.com/Mak5er/AirCard-iOS"),
         .init(name: "AirBeep", author: "LinkPass888", license: "GPL-3.0",
               url: "https://github.com/LinkPass888/AirBeep"),
-        .init(name: "Nugget", author: "leminlimez", license: "GPL-3.0",
-              url: "https://github.com/leminlimez/Nugget"),
-        .init(name: "GoldenNugget", author: "GoldensHQ", license: "AGPL-3.0",
-              url: "https://github.com/GoldensHQ/GoldenNugget"),
         .init(name: "AirliftSilence", author: "YiHoooong", license: "MIT",
               url: "https://github.com/YiHoooong/AirliftSilence"),
     ]
@@ -326,8 +314,6 @@ struct SandboxTokenView: View {
 
 struct DiagnosticsView: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var springboard: SpringBoardModel
-    @EnvironmentObject private var statusBar: StatusBarModel
     @State private var text = ""
     @State private var running = false
     @State private var copied = false
@@ -368,15 +354,7 @@ struct DiagnosticsView: View {
     private func run() async {
         running = true
         await model.runDiagnostics()
-        await springboard.runDiagnostics()
-        await statusBar.runDiagnostics()
-        let tone = await Task.detached { ToneStore.shared.diagnostics() }.value
-        text = [
-            "# Wallet", model.diagnostics,
-            "\n# SpringBoard", springboard.diagnostics,
-            "\n# Status Bar", statusBar.diagnostics,
-            "\n# Call Tones", tone,
-        ].joined(separator: "\n")
+        text = model.diagnostics
         running = false
     }
 }

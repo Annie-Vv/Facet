@@ -1,23 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  BackupsView.swift
-//  Unified center for all in-place system backups across Facet tools.
-//  Because backups live inside their original /private/var/mobile/Library/...
-//  directories, they remain intact and restorable even if Facet is deleted and reinstalled.
+//  Unified center for the in-place system backups of the two remaining
+//  tools: Call Recording Tones and Supervision Lock. Because backups
+//  live inside their original system directories, they remain intact
+//  and restorable even if Facet is deleted and reinstalled.
 //
 
 import SwiftUI
 
 struct BackupsView: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var springboard: SpringBoardModel
-    @EnvironmentObject private var statusBar: StatusBarModel
     @EnvironmentObject private var tones: ToneModel
-    @EnvironmentObject private var iconTheme: IconThemeModel
-    @EnvironmentObject private var badges: BadgeModel
-    @EnvironmentObject private var homeOrganizer: HomeOrganizerModel
+    @EnvironmentObject private var profiles: ConfigurationProfilesModel
 
     @State private var refreshTick = UUID()
+    @State private var showProfilesPasscode = false
+    @State private var profilesPasscode = ""
 
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -31,132 +30,11 @@ struct BackupsView: View {
     }
 
     private var hasAnyBackup: Bool {
-        !homeOrganizer.snapshots.isEmpty
-            || homeOrganizer.hasOriginalBackup
-            || !model.backups.isEmpty
-            || iconTheme.hasLayoutBackup
-            || badges.hasBackup
-            || statusBar.hasBackup
-            || springboard.hasBackup
-            || tones.hasBackup
+        tones.hasBackup || profiles.hasBackup
     }
 
     var body: some View {
         List {
-            if !homeOrganizer.snapshots.isEmpty || homeOrganizer.hasOriginalBackup {
-                Section(L("AI Home Organizer")) {
-                    ForEach(homeOrganizer.snapshots) { snap in
-                        SnapshotRestoreRow(
-                            snap: snap,
-                            dateText: Self.dateFormatter.string(from: snap.createdAt),
-                            busy: homeOrganizer.busy
-                        ) {
-                            Task { await homeOrganizer.restoreSnapshot(snap) }
-                        } onDelete: {
-                            homeOrganizer.deleteSnapshot(snap)
-                        }
-                    }
-
-                    if homeOrganizer.hasOriginalBackup {
-                        SystemBackupActionRow(
-                            title: L("Restore Original Layout"),
-                            subtitle: formatDate(homeOrganizer.originalBackupDate),
-                            busy: homeOrganizer.busy
-                        ) {
-                            Task { await homeOrganizer.restoreOriginal() }
-                        }
-                    }
-                }
-            }
-
-            if !model.backups.isEmpty {
-                Section(L("Wallet Card Face")) {
-                    ForEach(model.backups) { entry in
-                        BackupRow(
-                            entry: entry,
-                            dateText: Self.dateFormatter.string(from: entry.createdAt),
-                            onRestore: {
-                                Task { await model.restore(entry) }
-                            },
-                            onDelete: {
-                                model.deleteBackup(entry)
-                            }
-                        )
-                    }
-                }
-            }
-
-            if iconTheme.hasLayoutBackup {
-                Section(L("Custom App Icons")) {
-                    let countText = iconTheme.records.isEmpty
-                        ? nil
-                        : String(format: L("%d apps"), iconTheme.records.count)
-                    let sub = [formatDate(iconTheme.backupDate), countText]
-                        .compactMap { $0 }
-                        .joined(separator: " · ")
-                    SystemBackupActionRow(
-                        title: L("Remove All Custom Icons & Restore Layout"),
-                        subtitle: sub.isEmpty ? nil : sub,
-                        busy: iconTheme.busy
-                    ) {
-                        Task { await iconTheme.restoreAll() }
-                    }
-                }
-            }
-
-            if badges.hasBackup {
-                Section(L("App Badges")) {
-                    let snap = badges.backupSnapshot
-                    let sub = [
-                        formatDate(snap?.createdAt),
-                        snap.map { String(format: L("%d apps"), $0.badges.count) },
-                    ].compactMap { $0 }.joined(separator: " · ")
-                    SystemBackupActionRow(
-                        title: L("Restore backed-up app badges"),
-                        subtitle: sub.isEmpty ? nil : sub,
-                        busy: badges.busy
-                    ) {
-                        Task { await badges.restoreBackup() }
-                    }
-                }
-            }
-
-            if statusBar.hasBackup {
-                Section(L("Status Bar")) {
-                    SystemBackupActionRow(
-                        title: L("Restore original status bar"),
-                        subtitle: formatDate(statusBar.backupDate),
-                        busy: statusBar.busy
-                    ) {
-                        Task { await statusBar.restoreOriginal() }
-                    }
-                }
-            }
-
-            if springboard.hasBackup(for: [.camera]) {
-                Section(L("Camera")) {
-                    SystemBackupActionRow(
-                        title: L("Restore original preferences"),
-                        subtitle: formatDate(springboard.backupDate(for: [.camera])),
-                        busy: springboard.busy
-                    ) {
-                        Task { await springboard.restoreOriginal(domains: [.camera]) }
-                    }
-                }
-            }
-
-            if springboard.hasBackup(for: [.springboard, .globalPreferences]) {
-                Section(L("System Tweaks")) {
-                    SystemBackupActionRow(
-                        title: L("Restore original preferences"),
-                        subtitle: formatDate(springboard.backupDate(for: [.springboard, .globalPreferences])),
-                        busy: springboard.busy
-                    ) {
-                        Task { await springboard.restoreOriginal(domains: [.springboard, .globalPreferences]) }
-                    }
-                }
-            }
-
             if tones.hasBackup {
                 Section(L("Call Recording Tones")) {
                     SystemBackupActionRow(
@@ -165,6 +43,18 @@ struct BackupsView: View {
                         busy: tones.busy || tones.locked == true
                     ) {
                         Task { await tones.restore() }
+                    }
+                }
+            }
+
+            if profiles.hasBackup {
+                Section(L("Supervision Lock")) {
+                    SystemBackupActionRow(
+                        title: L("Restore Backup & Re-enroll Supervision"),
+                        subtitle: formatDate(profiles.backupDate),
+                        busy: profiles.busy
+                    ) {
+                        showProfilesPasscode = true
                     }
                 }
             }
@@ -210,69 +100,48 @@ struct BackupsView: View {
             get: { activeAlertMessage != nil },
             set: { if !$0 { clearAllAlerts() } }
         )) {
-            if anyWantsRespring {
-                Button(L("Refresh SpringBoard")) {
-                    clearAllAlerts()
-                    model.respring()
-                }
-                Button(L("Later"), role: .cancel) {
-                    clearAllAlerts()
-                }
-            } else {
-                Button(L("OK")) {
-                    clearAllAlerts()
-                }
+            Button(L("OK")) {
+                clearAllAlerts()
             }
         } message: {
             Text(activeAlertMessage ?? "")
         }
+        .alert(L("Enter restore passcode"), isPresented: $showProfilesPasscode) {
+            SecureField(L("Passcode"), text: $profilesPasscode)
+            Button(L("Restore")) {
+                let code = profilesPasscode
+                profilesPasscode = ""
+                Task { await profiles.restoreWithPasscode(code) }
+            }
+            Button(L("Cancel"), role: .cancel) {
+                profilesPasscode = ""
+            }
+        } message: {
+            Text(L("Restoring the backup puts the deleted profiles back and re-enrolls supervision."))
+        }
     }
 
     private var activeBusyState: (title: String, log: [String])? {
-        if homeOrganizer.busy { return (homeOrganizer.busyTitle, homeOrganizer.log) }
         if model.busy { return (model.busyTitle, model.log) }
-        if iconTheme.busy { return (iconTheme.busyTitle, iconTheme.log) }
-        if badges.busy { return (badges.busyTitle, badges.log) }
-        if statusBar.busy { return (statusBar.busyTitle, statusBar.log) }
-        if springboard.busy { return (springboard.busyTitle, springboard.log) }
         if tones.busy { return (tones.busyTitle, tones.log) }
+        if profiles.busy { return (profiles.busyTitle, profiles.log) }
         return nil
     }
 
     private var activeAlertMessage: String? {
-        homeOrganizer.alertMessage
-            ?? model.alertMessage
-            ?? iconTheme.alertMessage
-            ?? badges.alertMessage
-            ?? statusBar.alertMessage
-            ?? springboard.alertMessage
-            ?? tones.alertMessage
-    }
-
-    private var anyWantsRespring: Bool {
-        homeOrganizer.suggestRespring
-            || iconTheme.offerRespring
-            || badges.suggestRespring
-            || statusBar.offerRespring
-            || springboard.suggestRespring
+        model.alertMessage ?? tones.alertMessage ?? profiles.alertMessage
     }
 
     private func clearAllAlerts() {
-        homeOrganizer.alertMessage = nil; homeOrganizer.suggestRespring = false
         model.alertMessage = nil
-        iconTheme.alertMessage = nil; iconTheme.offerRespring = false
-        badges.alertMessage = nil; badges.suggestRespring = false
-        statusBar.alertMessage = nil; statusBar.offerRespring = false
-        springboard.alertMessage = nil; springboard.suggestRespring = false
         tones.alertMessage = nil
+        profiles.alertMessage = nil
         refreshTick = UUID()
     }
 
     private func reloadAllInPlaceBackups() async {
-        homeOrganizer.refreshSnapshots()
-        await model.rescan(showSpinner: false)
-        await iconTheme.refreshApps()
         await tones.refresh()
+        await profiles.refresh()
         refreshTick = UUID()
     }
 }
@@ -316,49 +185,5 @@ private struct SystemBackupActionRow: View {
             }
         }
         .padding(.vertical, 2)
-    }
-}
-
-struct BackupRow: View {
-    let entry: BackupEntry
-    let dateText: String
-    let onRestore: () -> Void
-    let onDelete: () -> Void
-    @State private var confirm = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: entry.direction == "flash" ? "creditcard" : "arrow.uturn.backward")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.primary)
-                .frame(width: 30, height: 30)
-                .facetGlassSurface(cornerRadius: 8)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.cardName)
-                    .font(.subheadline.weight(.medium))
-                    .lineLimit(1)
-                Text("\(dateText) · " + String(format: L("%d files"), entry.fileCount))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button(L("Restore")) {
-                confirm = true
-            }
-            .font(.footnote.weight(.medium))
-            .facetGlassButton()
-            .controlSize(.small)
-            .confirmationDialog(L("Restore this card?"), isPresented: $confirm, titleVisibility: .visible) {
-                Button(L("Restore"), action: onRestore)
-                Button(L("Cancel"), role: .cancel) {}
-            } message: {
-                Text(L("Puts the original pre-write artwork files back."))
-            }
-        }
-        .swipeActions {
-            Button(role: .destructive, action: onDelete) {
-                Label(L("Delete"), systemImage: "trash")
-            }
-        }
     }
 }

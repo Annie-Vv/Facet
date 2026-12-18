@@ -1,85 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  ToolsView.swift
-//  The Tools home: one row per tool.
+//  The Tools home: only the two kept tools remain — Call Recording
+//  Tones and Supervision Lock (Configuration Profiles). Every other
+//  tool was removed from the app.
 //
 
 import SwiftUI
 
 struct ToolsView: View {
-    @EnvironmentObject private var model: AppModel
-
-    // Each section's rows, sorted by localized title length (short → long) at render time.
-    private var systemTools: [ToolEntry] {
+    // The only tools in this build, sorted by localized title length
+    // (short → long) at render time.
+    private var tools: [ToolEntry] {
         ToolEntry.sortedByTitle([
-            ToolEntry(icon: "square.grid.2x2",
-                      title: L("Custom App Icons"),
-                      detail: L("Replace icons & auto-hide originals"),
-                      destination: AnyView(IconThemeTool())),
-            ToolEntry(icon: "sparkles",
-                      title: L("AI Home Organizer"),
-                      detail: L("AI grouping, sorting & layout snapshots"),
-                      destination: AnyView(HomeOrganizerTool())),
-            ToolEntry(icon: "app.badge",
-                      title: L("App Badges"),
-                      detail: L("Customize or clear Home Screen red badges"),
-                      destination: AnyView(BadgeTool())),
-            ToolEntry(icon: "cellularbars",
-                      title: L("Status Bar"),
-                      detail: L("Carrier, battery and bars (dual-SIM)"),
-                      destination: AnyView(StatusBarTool())),
-            ToolEntry(icon: "camera.aperture",
-                      title: L("Camera"),
-                      detail: L("Hidden camera switches"),
-                      destination: AnyView(SpringBoardTool(domains: [.camera], titleKey: "Camera"))),
-            ToolEntry(icon: "slider.horizontal.3",
-                      title: L("System Tweaks"),
-                      detail: L("Hidden preference toggles"),
-                      destination: AnyView(SpringBoardTool(domains: [.springboard, .globalPreferences, .coreAnimation, .pasteboard, .accessibility, .safari], titleKey: "System Tweaks"))),
             ToolEntry(icon: "waveform",
                       title: L("Call Recording Tones"),
                       detail: L("Silence the disclosure beeps"),
                       destination: AnyView(CallToneTool())),
             ToolEntry(icon: "doc.badge.gearshape",
-                      title: L("Configuration Profiles"),
+                      title: L("Supervision Lock"),
                       detail: L("Delete contents of ConfigurationProfiles"),
                       destination: AnyView(ConfigurationProfilesTool())),
         ])
     }
 
-    private var utilityTools: [ToolEntry] {
-        ToolEntry.sortedByTitle([
-            ToolEntry(icon: "arrow.clockwise",
-                      title: L("Refresh SpringBoard"),
-                      detail: L("Reload the home screen to apply system changes"),
-                      action: { model.respring() }),
-            ToolEntry(icon: "terminal",
-                      title: L("Session Log"),
-                      detail: L("What each operation did"),
-                      destination: AnyView(LogView())),
-        ])
-    }
-
     var body: some View {
         List {
-            Section(L("Wallet")) {
-                NavigationLink {
-                    WalletCardTool()
-                } label: {
-                    ToolRow(icon: "creditcard",
-                            title: L("Wallet Card Face"),
-                            detail: L("Replace pass artwork"))
-                }
-            }
-
-            Section(L("System")) {
-                ForEach(systemTools) { tool in
-                    toolRow(tool)
-                }
-            }
-
             Section {
-                ForEach(utilityTools) { tool in
+                ForEach(tools) { tool in
                     toolRow(tool)
                 }
             }
