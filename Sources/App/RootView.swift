@@ -2,6 +2,9 @@
 //
 //  RootView.swift
 //  Facet root: Tools / Backups / About tabs, first-run welcome.
+//  The respring trigger wiring (RespringBridge / facetTriggerRespring)
+//  was removed with the SpringBoard tool; the remaining tools ask for
+//  a device restart instead.
 //
 
 import SwiftUI
@@ -30,15 +33,6 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $model.isRespringing) {
             NeoSpringView()
-        }
-        .onAppear {
-            if RespringBridge.consumePending() {
-                model.respring()
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .facetTriggerRespring)) { _ in
-            _ = RespringBridge.consumePending()
-            model.respring()
         }
     }
 }
