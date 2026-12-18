@@ -12,11 +12,8 @@ import SwiftUI
 struct BackupsView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var tones: ToneModel
-    @EnvironmentObject private var profiles: ConfigurationProfilesModel
 
     @State private var refreshTick = UUID()
-    @State private var showProfilesPasscode = false
-    @State private var profilesPasscode = ""
 
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -30,7 +27,7 @@ struct BackupsView: View {
     }
 
     private var hasAnyBackup: Bool {
-        tones.hasBackup || profiles.hasBackup
+        tones.hasBackup
     }
 
     var body: some View {
@@ -43,18 +40,6 @@ struct BackupsView: View {
                         busy: tones.busy || tones.locked == true
                     ) {
                         Task { await tones.restore() }
-                    }
-                }
-            }
-
-            if profiles.hasBackup {
-                Section(L("Supervision Lock")) {
-                    SystemBackupActionRow(
-                        title: L("Restore Backup & Re-enroll Supervision"),
-                        subtitle: formatDate(profiles.backupDate),
-                        busy: profiles.busy
-                    ) {
-                        showProfilesPasscode = true
                     }
                 }
             }
@@ -106,42 +91,26 @@ struct BackupsView: View {
         } message: {
             Text(activeAlertMessage ?? "")
         }
-        .alert(L("Enter restore passcode"), isPresented: $showProfilesPasscode) {
-            SecureField(L("Passcode"), text: $profilesPasscode)
-            Button(L("Restore")) {
-                let code = profilesPasscode
-                profilesPasscode = ""
-                Task { await profiles.restoreWithPasscode(code) }
-            }
-            Button(L("Cancel"), role: .cancel) {
-                profilesPasscode = ""
-            }
-        } message: {
-            Text(L("Restoring the backup puts the deleted profiles back and re-enrolls supervision."))
-        }
     }
 
     private var activeBusyState: (title: String, log: [String])? {
         if model.busy { return (model.busyTitle, model.log) }
         if tones.busy { return (tones.busyTitle, tones.log) }
-        if profiles.busy { return (profiles.busyTitle, profiles.log) }
         return nil
     }
 
     private var activeAlertMessage: String? {
-        model.alertMessage ?? tones.alertMessage ?? profiles.alertMessage
+        model.alertMessage ?? tones.alertMessage
     }
 
     private func clearAllAlerts() {
         model.alertMessage = nil
         tones.alertMessage = nil
-        profiles.alertMessage = nil
         refreshTick = UUID()
     }
 
     private func reloadAllInPlaceBackups() async {
         await tones.refresh()
-        await profiles.refresh()
         refreshTick = UUID()
     }
 }
