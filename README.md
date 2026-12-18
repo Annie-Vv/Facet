@@ -22,7 +22,7 @@ An iOS customization utility for call recording tones and Supervision Lock. Supp
 | Category | Tools |
 | --- | --- |
 | Call Recording Tones | Silence call recording start/stop disclosure tones, automatic backup & restore |
-| Supervision Lock | Delete the contents of the Configuration Profiles directory (the directory itself is kept), with automatic backup. Restoring the backup puts the deleted profiles back and re-enrolls supervision, and requires the restore passcode. Dark glass page with a top-right lock: tap to unlock (hotd0g escape), then the header shows the iOS version, escaped state and grant handle, with Supervised Path (browse) and Delete Supervision cards. The system path is not shown in the UI |
+| Supervision Lock | Delete the contents of the Configuration Profiles directory directly and permanently (the directory itself is kept). No backup is made and nothing can be restored; after deletion, go to Settings to restore all settings and re-enroll supervision. Dark glass page with a top-right lock: tap to unlock (hotd0g escape), then the header shows the iOS version, escaped state and grant handle, with Supervised Path (browse) and Delete Supervision cards. The system path is not shown in the UI |
 | Diagnostics & Languages | Built-in log viewer; English, Simplified Chinese, Traditional Chinese |
 
 ## Compatibility
