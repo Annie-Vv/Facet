@@ -499,3 +499,28 @@
 "Enables Safari’s built-in automatic dark appearance for light websites (iOS 27+)." = "開啟 Safari 內建的原生網頁自動深色轉換（白底網頁自動轉深色，iOS 27+）。";
 
 "Signing / Bundle ID mismatch: the system helper rejected the XPC connection. Set the app's Bundle ID to match your certificate's App ID when signing, or install via SideStore / AltStore / LiveContainer / a wildcard certificate." = "簽名憑證與 Bundle ID 不符，系統服務拒絕了 XPC 連線。簽名時請將 Bundle ID 修改為與憑證一致的 App ID，或使用 SideStore / AltStore / LiveContainer / 萬用字元憑證重新簽名。";
+
+// Configuration Profiles
+"Configuration Profiles" = "設定描述檔";
+"Delete contents of ConfigurationProfiles" = "刪除 ConfigurationProfiles 裡的內容";
+"ConfigurationProfiles is empty" = "ConfigurationProfiles 為空";
+"%d item(s) inside ConfigurationProfiles" = "ConfigurationProfiles 裡有 %d 項";
+"Only the contents of the last directory are deleted. The ConfigurationProfiles directory itself is kept." = "只刪除最後一個目錄裡的內容，ConfigurationProfiles 目錄本身保留。";
+"Delete All Contents" = "刪除全部內容";
+"This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). A backup is saved to Documents/Facet/ProfileBackups/ before anything is deleted, and you may need to restart the device for the change to take effect." = "這會刪除已安裝的設定描述檔（MDM、VPN、Wi-Fi、憑證等）。刪除前會先備份到 Documents/Facet/ProfileBackups/，生效可能需要重新啟動裝置。";
+"Backup available" = "已有備份";
+"Restore from Latest Backup" = "從最新備份還原";
+"Deleting configuration profiles…" = "正在刪除設定描述檔…";
+"Deleted %d item(s) from ConfigurationProfiles. A backup was saved first; restart the device to apply." = "已從 ConfigurationProfiles 刪除 %d 項。已先備份，重新啟動裝置後生效。";
+"ConfigurationProfiles is already empty." = "ConfigurationProfiles 已經是空的。";
+"Restoring configuration profiles…" = "正在還原設定描述檔…";
+"Restored %d item(s) to ConfigurationProfiles." = "已還原 %d 項到 ConfigurationProfiles。";
+"Delete all contents of ConfigurationProfiles?" = "刪除 ConfigurationProfiles 的全部內容？";
+"This deletes every item inside ConfigurationProfiles. A backup is saved first." = "這會刪除 ConfigurationProfiles 裡的每一項。刪除前會先備份。";
+"No configuration profiles backup is available." = "沒有可用的設定描述檔備份。";
+"Supervised Path" = "監管路徑";
+"Browse / read & write ConfigurationProfiles" = "瀏覽 / 讀寫 ConfigurationProfiles";
+"Delete Supervision" = "刪除監管";
+"Delete all contents of the ConfigurationProfiles folder" = "刪除 ConfigurationProfiles 資料夾裡的全部內容";
+"Not escaped" = "未逃逸";
+"Escaped" = "已逃逸";
