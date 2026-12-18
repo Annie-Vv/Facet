@@ -18,6 +18,7 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 - **Welcome announcement removed**: the "Before you start" disclaimer section is gone from the welcome page.
 - **About page stripped**: the branding header, GitHub link, warning text, version/developer footer, Diagnostics and Credits rows are all removed. The page now shows only the supported OS and iOS version.
 - **Sandbox Token hidden by default**: the **Sandbox Token (blobswap)** row no longer appears in About. Tap either system row five times in a row to show it, five times again to hide it; the choice persists across launches.
+- **README screenshots replaced** with current YALO 工具 screenshots (Tools, Supervision Lock, Call Recording Tones, Backups, About).
 
 ## [0.2.5] - 2026-12-16
 

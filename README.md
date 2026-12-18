@@ -32,10 +32,11 @@ An iOS customization utility for call recording tones and Supervision Lock. Supp
 ## Screenshots
 
 <p align="center">
-  <img src="docs/facet-tools.png" alt="Tools" width="22%">
-  <img src="docs/app-card-list.png" alt="Wallet Cards" width="22%">
-  <img src="docs/statusbar-page.png" alt="Status Bar" width="22%">
-  <img src="docs/facet-about.png" alt="About" width="22%">
+  <img src="docs/yalo-tools.jpg" alt="Tools" width="18%">
+  <img src="docs/yalo-supervision-lock.jpg" alt="Supervision Lock" width="18%">
+  <img src="docs/yalo-call-tones.jpg" alt="Call Recording Tones" width="18%">
+  <img src="docs/yalo-backups.jpg" alt="Backups" width="18%">
+  <img src="docs/yalo-about.jpg" alt="About" width="18%">
 </p>
 
 ## Download

@@ -33,10 +33,11 @@
 ## 截图
 
 <p align="center">
-  <img src="docs/facet-tools.png" alt="工具" width="22%">
-  <img src="docs/app-card-list.png" alt="钱包卡面" width="22%">
-  <img src="docs/statusbar-page.png" alt="状态栏" width="22%">
-  <img src="docs/facet-about.png" alt="关于" width="22%">
+  <img src="docs/yalo-tools.jpg" alt="工具" width="18%">
+  <img src="docs/yalo-supervision-lock.jpg" alt="监管锁" width="18%">
+  <img src="docs/yalo-call-tones.jpg" alt="通话录音提示音" width="18%">
+  <img src="docs/yalo-backups.jpg" alt="备份" width="18%">
+  <img src="docs/yalo-about.jpg" alt="关于" width="18%">
 </p>
 
 ## 下载
