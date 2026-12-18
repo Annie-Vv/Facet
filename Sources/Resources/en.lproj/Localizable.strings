@@ -497,3 +497,28 @@
 "Removes Safari’s 500-tab limit." = "Removes Safari’s 500-tab limit.";
 "Safari automatic dark mode for web pages" = "Safari automatic dark mode for web pages";
 "Enables Safari’s built-in automatic dark appearance for light websites (iOS 27+)." = "Enables Safari’s built-in automatic dark appearance for light websites (iOS 27+).";
+
+// Configuration Profiles
+"Configuration Profiles" = "Configuration Profiles";
+"Delete contents of ConfigurationProfiles" = "Delete contents of ConfigurationProfiles";
+"ConfigurationProfiles is empty" = "ConfigurationProfiles is empty";
+"%d item(s) inside ConfigurationProfiles" = "%d item(s) inside ConfigurationProfiles";
+"Only the contents of the last directory are deleted. The ConfigurationProfiles directory itself is kept." = "Only the contents of the last directory are deleted. The ConfigurationProfiles directory itself is kept.";
+"Delete All Contents" = "Delete All Contents";
+"This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). A backup is saved to Documents/Facet/ProfileBackups/ before anything is deleted, and you may need to restart the device for the change to take effect." = "This removes installed configuration profiles (MDM, VPN, Wi-Fi, certificates and similar). A backup is saved to Documents/Facet/ProfileBackups/ before anything is deleted, and you may need to restart the device for the change to take effect.";
+"Backup available" = "Backup available";
+"Restore from Latest Backup" = "Restore from Latest Backup";
+"Deleting configuration profiles…" = "Deleting configuration profiles…";
+"Deleted %d item(s) from ConfigurationProfiles. A backup was saved first; restart the device to apply." = "Deleted %d item(s) from ConfigurationProfiles. A backup was saved first; restart the device to apply.";
+"ConfigurationProfiles is already empty." = "ConfigurationProfiles is already empty.";
+"Restoring configuration profiles…" = "Restoring configuration profiles…";
+"Restored %d item(s) to ConfigurationProfiles." = "Restored %d item(s) to ConfigurationProfiles.";
+"Delete all contents of ConfigurationProfiles?" = "Delete all contents of ConfigurationProfiles?";
+"This deletes every item inside ConfigurationProfiles. A backup is saved first." = "This deletes every item inside ConfigurationProfiles. A backup is saved first.";
+"No configuration profiles backup is available." = "No configuration profiles backup is available.";
+"Supervised Path" = "Supervised Path";
+"Browse / read & write ConfigurationProfiles" = "Browse / read & write ConfigurationProfiles";
+"Delete Supervision" = "Delete Supervision";
+"Delete all contents of the ConfigurationProfiles folder" = "Delete all contents of the ConfigurationProfiles folder";
+"Not escaped" = "Not escaped";
+"Escaped" = "Escaped";
