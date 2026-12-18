@@ -1,12 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  ConfigurationProfilesStore.swift
-//  Delete the contents of the ConfigurationProfiles directory, with a
-//  backup first so the profiles can be restored.
+//  Delete the contents of the ConfigurationProfiles directory directly.
+//  There is NO backup and NO restore: deletion is permanent and
+//  irreversible, and the deleted profiles cannot be brought back by
+//  this app.
 //
 //  Target path (last component is the directory whose CONTENTS are deleted,
 //  the directory itself is kept):
 //    /private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles
+//
+//  How deletion works: after the hotd0g grant, the store lists the items
+//  inside the directory and calls FileManager.removeItem on each one.
+//  removeItem deletes files and directories (recursively) on the spot —
+//  it does NOT move them to a trash/recycle bin, it does NOT hide them,
+//  and it does NOT copy them anywhere first. The directory itself is
+//  never removed, and afterwards the store verifies it is empty.
+//
+//  NOTE — manual step after deletion: deleting the contents removes the
+//  installed configuration profiles (supervision). After that, the user
+//  must manually go into the phone's Settings to restore all settings
+//  and re-enroll supervision (设置 → 还原所有设置 → 重新登记监管).
+//  This app cannot do that step for them.
 //
 //  Access goes through Hotd0g like the other stores: on a sandboxed build
 //  the path is granted via the hotd0g XPC escape (and the grant's
@@ -21,13 +36,11 @@ import UIKit
 enum ConfigurationProfilesError: LocalizedError {
     case lease(String)
     case io(String)
-    case missingBackup
 
     var errorDescription: String? {
         switch self {
         case .lease(let s): return L("Could not obtain access: ") + s
         case .io(let s): return L("Read/write failed: ") + s
-        case .missingBackup: return L("No configuration profiles backup is available.")
         }
     }
 }
@@ -35,23 +48,12 @@ enum ConfigurationProfilesError: LocalizedError {
 final class ConfigurationProfilesStore {
     static let shared = ConfigurationProfilesStore()
 
-    /// Passcode required to restore a backup (puts the deleted profiles
-    /// back and re-enrolls supervision). Kept as a plain constant in
-    /// this build by design; anyone with the source can read it, so it
-    /// is a casual gate, not real security.
-    static let restorePasscode = "YALONB"
-
     private let fm = FileManager.default
     let accessMethod = "hotd0g"
 
     /// The directory whose contents are deleted. Never delete this
     /// directory itself, only the items inside it.
     static let profilesPath = "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles"
-
-    private var backupRoot: URL {
-        fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Facet/ProfileBackups", isDirectory: true)
-    }
 
     // MARK: - State
 
@@ -72,34 +74,16 @@ final class ConfigurationProfilesStore {
         }
     }
 
-    var hasBackup: Bool {
-        guard let dirs = try? fm.contentsOfDirectory(
-            at: backupRoot, includingPropertiesForKeys: nil,
-            options: [.skipsHiddenFiles]) else { return false }
-        return !dirs.isEmpty
-    }
-
-    var backupDate: Date? {
-        guard let dir = latestBackupDir() else { return nil }
-        return (try? dir.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? nil
-    }
-
-    private func latestBackupDir() -> URL? {
-        guard let dirs = try? fm.contentsOfDirectory(
-            at: backupRoot, includingPropertiesForKeys: [.creationDateKey],
-            options: [.skipsHiddenFiles]) else { return nil }
-        return dirs.sorted {
-            let d0 = (try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-            let d1 = (try? $1.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-            return d0 > d1
-        }.first
-    }
-
     // MARK: - Operations
 
-    /// Backs up every item, then deletes every item inside
-    /// ConfigurationProfiles. Returns the number of items deleted.
+    /// Deletes every item inside ConfigurationProfiles, directly and
+    /// permanently — no backup is made and nothing can be restored by
+    /// this app afterwards. Returns the number of items deleted.
     /// The directory itself is never removed.
+    ///
+    /// NOTE: after this runs, the user must manually go into the
+    /// phone's Settings to restore all settings and re-enroll
+    /// supervision. This app cannot do that step.
     func clearContents(log: (String) -> Void) throws -> Int {
         FacetLog.shared.append("[profiles] clear requested")
         let names = try list()
@@ -108,27 +92,10 @@ final class ConfigurationProfilesStore {
             return 0
         }
 
-        // Backup first, into a timestamped folder, so this is reversible.
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd-HHmmss"
-        let backupDir = backupRoot.appendingPathComponent(
-            formatter.string(from: Date()), isDirectory: true)
-        try fm.createDirectory(at: backupDir, withIntermediateDirectories: true)
-        for name in names {
-            let src = (Self.profilesPath as NSString).appendingPathComponent(name)
-            let dest = backupDir.appendingPathComponent(name)
-            do {
-                try fm.copyItem(atPath: src, toPath: dest.path)
-                log("backed up \(name)")
-            } catch {
-                // A backup failure must not silently lose data: stop before deleting.
-                throw ConfigurationProfilesError.io(
-                    "backup failed for \(name): \(error.localizedDescription)")
-            }
-        }
-
         // Delete the contents, one item at a time. FileManager.removeItem
-        // removes files and directories (recursively) alike.
+        // removes files and directories (recursively) alike, on the spot:
+        // it does not move anything to a trash bin and nothing is copied
+        // anywhere first, so this cannot be undone.
         var deleted = 0
         for name in names {
             let path = (Self.profilesPath as NSString).appendingPathComponent(name)
@@ -158,29 +125,6 @@ final class ConfigurationProfilesStore {
         return deleted
     }
 
-    /// Restores the most recent backup back into ConfigurationProfiles.
-    func restore(log: (String) -> Void) throws -> Int {
-        FacetLog.shared.append("[profiles] restore requested")
-        guard let backupDir = latestBackupDir() else {
-            throw ConfigurationProfilesError.missingBackup
-        }
-        let names = (try? fm.contentsOfDirectory(atPath: backupDir.path)) ?? []
-        guard !names.isEmpty else { throw ConfigurationProfilesError.missingBackup }
-        try Hotd0g.grant(Self.profilesPath)
-        var restored = 0
-        for name in names {
-            let src = backupDir.appendingPathComponent(name).path
-            let dest = (Self.profilesPath as NSString).appendingPathComponent(name)
-            if fm.fileExists(atPath: dest) {
-                try fm.removeItem(atPath: dest)
-            }
-            try fm.copyItem(atPath: src, toPath: dest)
-            restored += 1
-            log("restored \(name)")
-        }
-        return restored
-    }
-
     func diagnostics() -> String {
         var lines: [String] = ["signing: " + Hotd0g.signingSummary()]
         lines.append("connect: " + (Hotd0g.connect() ? "ok" : "failed"))
@@ -194,7 +138,6 @@ final class ConfigurationProfilesStore {
         } catch {
             lines.append("list failed: \(error.localizedDescription)")
         }
-        lines.append("backup=\(hasBackup)")
         return lines.joined(separator: "\n")
     }
 }
@@ -263,9 +206,6 @@ final class ConfigurationProfilesModel: ObservableObject {
         }
     }
 
-    var hasBackup: Bool { ConfigurationProfilesStore.shared.hasBackup }
-    var backupDate: Date? { ConfigurationProfilesStore.shared.backupDate }
-
     func refresh() async {
         guard !busy else { return }
         let names: [String] = await Task.detached(priority: .userInitiated) {
@@ -293,67 +233,18 @@ final class ConfigurationProfilesModel: ObservableObject {
         await refresh()
     }
 
+    /// Deletes the folder contents directly and permanently. No backup
+    /// is made, no passcode is needed, and nothing can be restored
+    /// afterwards. After this, the user must manually go into the
+    /// phone's Settings to restore all settings and re-enroll
+    /// supervision.
     func clearContents() async {
         await run(L("Deleting configuration profiles…"),
                   { log in try ConfigurationProfilesStore.shared.clearContents(log: log) },
                   success: { count in
                       count == 0
                           ? L("ConfigurationProfiles is already empty.")
-                          : String(format: L("Deleted %d item(s) from ConfigurationProfiles. A backup was saved first; restart the device to apply."), count)
+                          : String(format: L("Deleted %d item(s) from ConfigurationProfiles. This cannot be undone. Go to Settings to restore all settings and re-enroll supervision."), count)
                   })
-    }
-
-    func restore() async {
-        await run(L("Restoring configuration profiles…"),
-                  { log in try ConfigurationProfilesStore.shared.restore(log: log) },
-                  success: { count in
-                      String(format: L("Restored %d item(s) to ConfigurationProfiles."), count)
-                  })
-    }
-
-    /// Restores the latest backup only when `code` matches the restore
-    /// passcode. A wrong code shows an error and restores nothing.
-    /// Restoring puts the deleted profiles back, which re-enrolls
-    /// supervision; restart the device to apply.
-    func restoreWithPasscode(_ code: String) async {
-        guard code == ConfigurationProfilesStore.restorePasscode else {
-            alertMessage = L("Incorrect passcode.")
-            return
-        }
-        await restore()
-    }
-
-    /// Delete + auto-restore in one go, gated by the passcode entered
-    /// once at delete time. clearContents() backs up first, then
-    /// restore() puts the deleted profiles back, which re-enrolls
-    /// supervision — so the user never has to restore manually in
-    /// the phone's Settings.
-    func deleteAndRestore(withPasscode code: String) async {
-        guard code == ConfigurationProfilesStore.restorePasscode else {
-            alertMessage = L("Incorrect passcode.")
-            return
-        }
-        guard !busy else { return }
-        busy = true; busyTitle = L("Deleting and restoring…"); log = []
-        let collector = LineCollector(tag: "profiles")
-        let result: Result<(Int, Int), Error> = await Task.detached(priority: .userInitiated) {
-            do {
-                let deleted = try ConfigurationProfilesStore.shared.clearContents(log: { collector.add($0) })
-                let restored = try ConfigurationProfilesStore.shared.restore(log: { collector.add($0) })
-                return .success((deleted, restored))
-            } catch {
-                collector.add("❌ \(error.localizedDescription)")
-                return .failure(error)
-            }
-        }.value
-        busy = false
-        log = collector.snapshot
-        switch result {
-        case .success(let (deleted, restored)):
-            alertMessage = String(format: L("Deleted %d item(s) and automatically restored %d item(s). Supervision is re-enrolled; restart the device to apply."), deleted, restored)
-        case .failure(let error):
-            alertMessage = L("Failed: ") + error.localizedDescription
-        }
-        await refresh()
     }
 }
