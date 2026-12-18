@@ -268,9 +268,20 @@ enum Hotd0g {
     }()
 
     static func grant(_ path: String) throws {
-        if isUnsandboxed { return }
-        if hasTokenCoverage(for: path) { return }
-        try check(dict(hd_grant_path(path)))
+        _ = try grantWithHandle(path)
+    }
+
+    /// Grants `path` and returns the sandbox-extension handle the shim
+    /// consumed for it (the `handle 21` style number other tools show
+    /// after a successful escape). Returns -1 when there is no grant to
+    /// perform — a TrollStore build (no sandbox) or a path already
+    /// covered by a saved sandbox token.
+    static func grantWithHandle(_ path: String) throws -> Int64 {
+        if isUnsandboxed { return -1 }
+        if hasTokenCoverage(for: path) { return -1 }
+        let result = dict(hd_grant_path(path))
+        try check(result)
+        return (result["handle"] as? NSNumber)?.int64Value ?? -1
     }
 
     // MARK: - File I/O
