@@ -12,6 +12,12 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 - **Configuration Profiles renamed to Supervision Lock** in the Tools list, Welcome screen and Backups.
 - **No backup, no passcode**: the Supervision Lock backup, restore and restore passcode (`YALONB`) were removed. Deletion is now direct and permanent — `FileManager.removeItem` on each item inside the directory, no copy made first, nothing to restore. After deletion, the user must manually go into the phone's Settings to restore all settings and re-enroll supervision; this is stated in the delete confirmation, the page warning and a code comment in `ConfigurationProfilesStore.swift`.
 - **Hidden system path**: the full Configuration Profiles path is no longer shown anywhere in the UI.
+- **Renamed to YALO 工具**: the app display name, in-app title and Tools navigation title are now "YALO 工具" instead of Facet.
+- **New app icon**: a premium tech shield with a Y-shaped core and a glowing keyhole, chrome finish with cyan neon glow on a dark circuit background. The same artwork is used for the in-app brand mark.
+- **Supervision Lock UI redesigned**: deep-space background with cyan/indigo glow, a live status pill (iOS version, escape state, grant handle), a glowing shield hero with a lock badge whose accent turns cyan once escaped, a system-status strip (iOS version / escape state / profile count), and glass action cards with gradient borders.
+- **Welcome announcement removed**: the "Before you start" disclaimer section is gone from the welcome page.
+- **About page stripped**: the branding header, GitHub link, warning text, version/developer footer, Diagnostics and Credits rows are all removed. The page now shows only the supported OS and iOS version.
+- **Sandbox Token hidden by default**: the **Sandbox Token (blobswap)** row no longer appears in About. Tap either system row five times in a row to show it, five times again to hide it; the choice persists across launches.
 
 ## [0.2.5] - 2026-12-16
 

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Facet" width="112" height="112">
+  <img src="Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="YALO 工具" width="112" height="112">
 </p>
 
-<h1 align="center">Facet</h1>
+<h1 align="center">YALO 工具</h1>
 
 <p align="center">
   <a href="https://github.com/huami1314/Facet/releases/latest"><img src="https://img.shields.io/badge/version-0.1.10-blue" alt="Version"></a>
@@ -22,7 +22,7 @@ An iOS customization utility for call recording tones and Supervision Lock. Supp
 | Category | Tools |
 | --- | --- |
 | Call Recording Tones | Silence call recording start/stop disclosure tones, automatic backup & restore |
-| Supervision Lock | Delete the contents of the Configuration Profiles directory directly and permanently (the directory itself is kept). No backup is made and nothing can be restored; after deletion, go to Settings to restore all settings and re-enroll supervision. Dark glass page with a top-right lock: tap to unlock (hotd0g escape), then the header shows the iOS version, escaped state and grant handle, with Supervised Path (browse) and Delete Supervision cards. The system path is not shown in the UI |
+| Supervision Lock | Delete the contents of the Configuration Profiles directory directly and permanently (the directory itself is kept). No backup is made and nothing can be restored; after deletion, go to Settings to restore all settings and re-enroll supervision. Premium tech UI: deep-space background with cyan/indigo glow, a live status pill, a glowing shield hero, a system-status strip (iOS version, escape state, profile count), and Supervised Path (browse) and Delete Supervision glass cards. The system path is not shown in the UI |
 | Diagnostics & Languages | Built-in log viewer; English, Simplified Chinese, Traditional Chinese |
 
 ## Compatibility
