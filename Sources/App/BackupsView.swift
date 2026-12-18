@@ -51,7 +51,7 @@ struct BackupsView: View {
                             .font(.system(size: 32, weight: .light))
                             .foregroundStyle(.secondary)
                         Text(L("No backups yet")).font(.headline)
-                        Text(L("All backups are saved in-place inside the target system directories, so they can still be restored after reinstalling Facet."))
+                        Text(L("All backups are saved in-place inside the target system directories, so they can still be restored after reinstalling YALO."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -64,7 +64,7 @@ struct BackupsView: View {
                 Section {
                     EmptyView()
                 } footer: {
-                    Text(L("All backups are saved in-place inside the target system directories, so they can still be restored after reinstalling Facet."))
+                    Text(L("All backups are saved in-place inside the target system directories, so they can still be restored after reinstalling YALO."))
                 }
             }
         }

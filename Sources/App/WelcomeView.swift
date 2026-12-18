@@ -16,7 +16,7 @@ struct WelcomeView: View {
                     HStack(spacing: 14) {
                         BrandMark(size: 52)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(L("Welcome to Facet")).font(.title3.bold())
+                            Text(verbatim: Brand.name).font(.title3.bold())
                             Text(L("A toolbox for your iPhone")).font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
@@ -27,21 +27,13 @@ struct WelcomeView: View {
                     featureRow("phone.badge.waveform", L("Call Recording Tones"),
                                L("Silence the call-recording disclosure tones, with a one-tap restore."))
                     featureRow("doc.badge.gearshape", L("Supervision Lock"),
-                               L("Delete the contents of ConfigurationProfiles, with an automatic backup that can be restored with a passcode."))
+                               L("Delete the contents of ConfigurationProfiles. This cannot be undone."))
                 }
 
                 Section(L("Compatibility")) {
                     LabeledContent(L("Supported"), value: Brand.osRange)
                     LabeledContent("iOS", value: UIDevice.current.systemVersion)
                     Text(L("No pairing file, no computer and no jailbreak. A plain self-signed certificate is enough; the Siri entitlement is optional. Available features vary by iOS version, device and signing."))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-
-                Section(L("Before you start")) {
-                    Text(L("Back up your device before making changes. Modifying system files carries a risk of SpringBoard crashes, Recovery Mode, or data loss."))
-                    Text(L("Some changes only take effect after you force-quit the affected app or restart the device."))
-                    Text(L("These are unofficial changes to system files. Use only on a device you own, and you assume all risk. The developer is not responsible for bootloops or data loss."))
-                    Text(L("This software is provided as-is without warranty, under the GNU GPL v3."))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

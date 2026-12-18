@@ -2,141 +2,50 @@
 //
 //  AboutView.swift
 //
+//  The About page is deliberately minimal: system info only. The
+//  branding header, GitHub link, warning text, version footer,
+//  Diagnostics and Credits rows were all removed. The Sandbox Token
+//  (blobswap) row is hidden by default — tap either system row five
+//  times in a row to show it, five times again to hide it. The choice
+//  persists across launches.
+//
 
 import SwiftUI
 
 struct AboutView: View {
+    @AppStorage("YALO.showSandboxToken") private var showSandboxToken = false
+    @State private var tokenTapCount = 0
+
     var body: some View {
         List {
             Section {
-                HStack(spacing: 12) {
-                    BrandMark(size: 44)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(Brand.name).font(.headline)
-                        Text(L("A toolbox for your iPhone")).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.vertical, 6)
-                Link(destination: Brand.github) {
-                    Label {
-                        Text(L("GitHub Repository"))
-                    } icon: {
-                        Image("GitHubMark")
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
-                            .foregroundStyle(Color(uiColor: .label))
-                    }
-                }
-            }
-
-            Section {
                 LabeledContent(L("Supported OS"), value: Brand.osRange)
+                    .contentShape(Rectangle())
+                    .onTapGesture { registerTokenTap() }
                 LabeledContent("iOS", value: UIDevice.current.systemVersion)
+                    .contentShape(Rectangle())
+                    .onTapGesture { registerTokenTap() }
             }
 
-            Section {
-                NavigationLink {
-                    SandboxTokenView()
-                } label: {
-                    Label(L("Sandbox Token (blobswap)"), systemImage: "key.horizontal")
+            if showSandboxToken {
+                Section {
+                    NavigationLink {
+                        SandboxTokenView()
+                    } label: {
+                        Label(L("Sandbox Token (blobswap)"), systemImage: "key.horizontal")
+                    }
                 }
-                NavigationLink {
-                    DiagnosticsView()
-                } label: {
-                    Label(L("Diagnostics"), systemImage: "stethoscope")
-                }
-                NavigationLink {
-                    CreditsView()
-                } label: {
-                    Label(L("Credits & Licenses"), systemImage: "text.book.closed")
-                }
-            }
-
-            Section {
-                Text(L("For learning and research. Rewriting system files is unofficial and may make call recording or supervision behave unexpectedly. Originals are backed up first, but use at your own risk."))
-                    .font(.footnote).foregroundStyle(.secondary)
-            } footer: {
-                footer
             }
         }
         .navigationTitle(L("About"))
     }
 
-    private var footer: some View {
-        let year = Calendar.current.component(.year, from: .now)
-        return VStack(spacing: 8) {
-            Text("Version: \(Brand.version) (\(Brand.build))")
-                .foregroundStyle(.secondary)
-            Text("Developed by \(Brand.developer)")
-                .foregroundStyle(.secondary.opacity(0.7))
-            Text("© \(String(year)) \(Brand.developer). All rights reserved.")
-                .foregroundStyle(.secondary.opacity(0.5))
+    private func registerTokenTap() {
+        tokenTapCount += 1
+        if tokenTapCount >= 5 {
+            tokenTapCount = 0
+            showSandboxToken.toggle()
         }
-        .font(.caption)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-    }
-}
-
-// MARK: - Credits (separate page, like GestaltX)
-
-struct CreditsView: View {
-    private struct Credit: Identifiable {
-        let id = UUID()
-        let name: String
-        let author: String
-        let license: String
-        let url: String
-    }
-
-    private let credits: [Credit] = [
-        .init(name: "hotd0g", author: "Simon Münch (lostfnm)", license: "GPL-3.0",
-              url: "https://github.com/lostfnm/hotd0g"),
-        .init(name: "blobswap", author: "YangJiiii · rooootdev", license: "GPL-3.0",
-              url: "https://github.com/YangJiiii/blobswap"),
-        .init(name: "NeoSpring", author: "rooootdev · neonmodder123 · skadz108", license: "GPL-3.0",
-              url: "https://github.com/rooootdev/neospring"),
-        .init(name: "AirBeep", author: "LinkPass888", license: "GPL-3.0",
-              url: "https://github.com/LinkPass888/AirBeep"),
-        .init(name: "AirliftSilence", author: "YiHoooong", license: "MIT",
-              url: "https://github.com/YiHoooong/AirliftSilence"),
-    ]
-
-    var body: some View {
-        List {
-            Section(L("License")) {
-                Text("GNU GPL v3")
-                Text(L("Facet is released under the GNU GPL v3. Source is available in the repository above."))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section(L("Credits")) {
-                ForEach(credits) { credit in
-                    Link(destination: URL(string: credit.url)!) {
-                        HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(credit.name).foregroundStyle(.primary)
-                                Text(credit.author).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 8)
-                            Text(credit.license).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-
-            Section {
-                Text(L("NeoSpring respring is a WebKit-based technique. It is not a jailbreak and does not modify system binaries."))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .navigationTitle(L("Credits & Licenses"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -195,7 +104,7 @@ struct SandboxTokenView: View {
             } header: {
                 Label(L("Activation Helper"), systemImage: "key.horizontal")
             } footer: {
-                Text(L("Activate and copy a sandbox-extension token generated by Facet's hotd0g access. Other Bundle IDs (another Facet build or other hotd0g tools) can paste it here to run without the exact profile App ID. Requires a signing profile with the com.apple.developer.siri entitlement."))
+                Text(L("Activate and copy a sandbox-extension token generated by YALO's hotd0g access. Other Bundle IDs (another YALO build or other hotd0g tools) can paste it here to run without the exact profile App ID. Requires a signing profile with the com.apple.developer.siri entitlement."))
             }
 
             Section {
@@ -216,7 +125,7 @@ struct SandboxTokenView: View {
             } header: {
                 Text(L("Import Token into This Bundle ID"))
             } footer: {
-                Text(L("Paste a sandbox token copied from YangJiiii/blobswap (hotd0g helper) so Facet can run with any Bundle ID without needing the exact profile App ID."))
+                Text(L("Paste a sandbox token copied from YangJiiii/blobswap (hotd0g helper) so YALO can run with any Bundle ID without needing the exact profile App ID."))
             }
 
             if !paths.isEmpty {
@@ -307,54 +216,5 @@ struct SandboxTokenView: View {
         } else {
             statusMessage = L("Invalid or expired sandbox token.")
         }
-    }
-}
-
-// MARK: - Diagnostics
-
-struct DiagnosticsView: View {
-    @EnvironmentObject private var model: AppModel
-    @State private var text = ""
-    @State private var running = false
-    @State private var copied = false
-
-    var body: some View {
-        List {
-            Section {
-                Button {
-                    Task { await run() }
-                } label: {
-                    HStack {
-                        Label(L("Run diagnostics"), systemImage: "play.circle")
-                        Spacer()
-                        if running { ProgressView() }
-                    }
-                }
-                .disabled(running)
-            }
-            if !text.isEmpty {
-                Section {
-                    Text(text)
-                        .font(.caption2.monospaced())
-                        .textSelection(.enabled)
-                    Button {
-                        UIPasteboard.general.string = text
-                        copied = true
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copied = false }
-                    } label: {
-                        Label(copied ? L("Copied") : L("Copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                    }
-                }
-            }
-        }
-        .navigationTitle(L("Diagnostics"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func run() async {
-        running = true
-        await model.runDiagnostics()
-        text = model.diagnostics
-        running = false
     }
 }
