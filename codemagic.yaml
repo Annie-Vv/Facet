@@ -13,6 +13,6 @@ workflows:
         script: |
           mkdir -p ipa/Payload
           cp -R "$CM_BUILD_DIR/build/Facet.app" ipa/Payload/
-          (cd ipa && zip -qr "YALO 工具.ipa" Payload)
+          (cd ipa && zip -qr YALO.ipa Payload)
     artifacts:
       - ipa/*.ipa
